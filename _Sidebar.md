@@ -1,41 +1,38 @@
-## Getting Started
+## iNiR Wiki
 
+### Start
 - [Home](Home)
-- [Installation](INSTALL)
-- [Setup and Update](SETUP)
-- [Packages](PACKAGES)
+- [Install](INSTALL)
+- [Setup and updates](SETUP)
 - [Keybinds](KEYBINDS)
-- [IPC Reference](IPC)
+- [Known limitations](LIMITATIONS)
 
-## Architecture
-
-- [Architecture Overview](ARCHITECTURE_OVERVIEW)
-- [Project Map](PROJECT_MAP)
-- [Panel Families](PANEL_FAMILIES)
-- [Modules](MODULES)
-- [Services](SERVICES)
-- [Runtime](RUNTIME)
-- [Config System](CONFIG_SYSTEM)
-
-## Features
-
-- [Calendar](CALENDAR)
+### Use
+- [Panel families](PANEL_FAMILIES)
+- [Configuration](CONFIG_SYSTEM)
 - [Wallpaper](WALLPAPER)
-- [Audio and Media](AUDIO_MEDIA)
 - [Notifications](NOTIFICATIONS)
+- [Calendar](CALENDAR)
 - [Autostart](AUTOSTART)
+- [Audio and media](AUDIO_MEDIA)
+
+### Script and extend
+- [IPC reference](IPC)
+- [Global actions](GLOBAL_ACTIONS)
+- [Services](SERVICES)
+- [Modules](MODULES)
+- [Architecture](ARCHITECTURE_OVERVIEW)
+- [Project map](PROJECT_MAP)
+
+### Theming
+- [Architecture](THEMING_ARCHITECTURE)
+- [Targets](THEMING_TARGETS)
+- [Presets](THEMING_PRESETS)
+- [Modules](THEMING_MODULES)
+
+### System
+- [Runtime](RUNTIME)
+- [Packages](PACKAGES)
 - [Compositors](COMPOSITORS)
-
-## Theming
-
-- [Theming Architecture](THEMING_ARCHITECTURE)
-- [Theming Modules](THEMING_MODULES)
-- [Theming Targets](THEMING_TARGETS)
-- [Theming Presets](THEMING_PRESETS)
-- [Vesktop Theme](VESKTOP)
-
-## Reference
-
-- [Global Actions](GLOBAL_ACTIONS)
-- [Limitations](LIMITATIONS)
 - [Optimization](OPTIMIZATION)
+- [NixOS](NIXOS)

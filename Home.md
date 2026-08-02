@@ -1,88 +1,58 @@
 # iNiR
 
-**A complete desktop shell for Niri, built on Quickshell.**
+A complete desktop shell for Niri, built with Quickshell and QML.
 
-Not a theme. Not dotfiles. The entire desktop interface: bar, sidebars, dock, notifications, settings, theming, everything. One process, one runtime, no separate daemon.
+It provides the bar, dock, sidebars, notifications, settings, wallpapers, overview, lock screen, IPC and theming in one shell. Niri is the supported compositor. Hyprland support is secondary.
 
-Built on [Quickshell](https://quickshell.outfoxxed.me/) (QML shell framework) for the [Niri](https://github.com/YaLTeR/niri) Wayland compositor.
+## Start here
 
----
-
-## Quick navigation
-
-- **Getting Started**
-  Install iNiR, run the setup wizard, get a shell on screen.
-  [Installation](INSTALL)
-
-- **Panel Families**
-  Material ii (5 styles) and Waffle (Windows 11). How they work, how to switch.
-  [Panel families](PANEL_FAMILIES)
-
-- **Theming**
-  Wallpaper-based colors, 44 presets, and the pipeline that themes your entire system.
-  [Theming architecture](THEMING_ARCHITECTURE)
-
-- **IPC Reference**
-  All targets and functions you can call from keybinds, scripts, or terminal.
-  [IPC targets](IPC)
-
-- **Calendar**
-  Sync Google Calendar, Outlook, Nextcloud, or any ICS calendar.
-  [Calendar setup](CALENDAR)
-
-- **Architecture**
-  How it all fits together. Entry point, services, config, panel loading.
-  [Architecture overview](ARCHITECTURE_OVERVIEW)
-
----
-
-## What it looks like
-
-Two panel families, switchable at runtime with `Super+Shift+W`:
-
-|               | **Material ii**                      | **Waffle**                    |
-| ------------- | ------------------------------------ | ----------------------------- |
-| Design tokens | `Appearance.*`                       | `Looks.*`                     |
-| Bar position  | Top (or vertical)                    | Bottom taskbar                |
-| Launcher      | Overview (`Super+Space`)             | Start Menu                    |
-| Right panel   | Sidebar (toggles, calendar, tools)   | Action Center + Notification Center |
-| Styles        | material, cards, aurora, inir, angel | Fluent                        |
+- [Install](INSTALL)
+- [Setup, updates and rollback](SETUP)
+- [Keybinds](KEYBINDS)
+- [IPC reference](IPC)
+- [Panel families](PANEL_FAMILIES)
+- [Configuration](CONFIG_SYSTEM)
+- [Known limitations](LIMITATIONS)
 
 ## Common commands
 
 ```bash
-inir run            # start the shell
-inir restart        # restart running instance
-inir settings       # open settings UI
-inir logs           # view runtime logs
-inir doctor         # health checks and auto-fix
-inir update         # pull + migrate + restart
+inir run
+inir restart
+inir settings
+inir logs
+inir doctor
+inir update
 ```
 
-## The stack
+## Branches
 
-| Layer | What it does |
-|-------|-------------|
-| **QML runtime** | Quickshell + 760 QML files. Both the UI and system integration in one process. |
-| **Bash control plane** | `scripts/inir` (2400+ lines). Launcher, service lifecycle, IPC routing, diagnostics. |
-| **Python / Go tooling** | Color pipeline, Niri config generation, external app theme generators. |
+`main` is the stable branch used by installations and updates.
 
-Primary compositor: **Niri**. Secondary Hyprland support maintained from the fork origin.
+`prerelease` is where development happens. It may be ahead by a lot. That is the point.
 
----
+## Runtime shape
 
-## Key directories
+```text
+Niri
+  -> Quickshell
+  -> shell.qml
+  -> shared config and services
+  -> ii or Waffle
+  -> panels, overlays and widgets
+```
 
-| Path | What's in it |
-|------|-------------|
-| `shell.qml` | Entry point. Singleton init, panel family dispatch. |
-| `services/` | [70+ singletons](SERVICES). Audio, network, Niri IPC, theming, everything. |
-| `modules/` | [All UI](MODULES). 676 QML files across 30+ module directories. |
-| `modules/common/` | Config, Appearance tokens, 130+ shared widgets. |
-| `defaults/config.json` | Default configuration (~1100 lines, 51 sections). |
-| `scripts/inir` | CLI launcher and IPC router. |
-| `scripts/colors/` | Wallpaper-to-color pipeline. |
+The shell is configurable through Settings and `config.json`. Persistent writes go through the config service; editing QML is not part of normal use.
 
----
+## Reference
 
-This documentation reflects the `main` branch. For the repo-level overview, see [ARCHITECTURE.md](https://github.com/snowarch/inir/blob/main/ARCHITECTURE).
+| Area | Page |
+|---|---|
+| Installation and packages | [Install](INSTALL), [Packages](PACKAGES) |
+| Runtime and architecture | [Runtime](RUNTIME), [Architecture](ARCHITECTURE_OVERVIEW) |
+| Services and modules | [Services](SERVICES), [Modules](MODULES) |
+| Wallpapers and theming | [Wallpaper](WALLPAPER), [Theming](THEMING_ARCHITECTURE) |
+| Compositor support | [Compositors](COMPOSITORS) |
+| Performance | [Optimization](OPTIMIZATION) |
+
+If the wiki disagrees with the current shell, the shell wins. Then the wiki gets fixed.

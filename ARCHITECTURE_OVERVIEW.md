@@ -34,13 +34,13 @@ Total cold start to panels visible: under 2 seconds on decent hardware.
 
 The shell has two completely separate visual identities that share the same services layer:
 
-**Material ii** uses Material Design language with 5 style variants (material, cards, aurora, inir, angel). Bar at the top. Sidebars from the edges. Overview launcher.
+**Material ii** uses Material Design language with 6 style variants (material, cards, aurora, inir, angel, zzz). Bar at the top. Sidebars from the edges. Overview launcher.
 
 **Waffle** uses Windows 11 Fluent Design. Taskbar at the bottom. Start menu. Action center. Notification center.
 
 They're mutually exclusive at runtime. Switch with `Super+Shift+W`. Both families read from the same Config singleton and the same services, but use completely different visual token systems (`Appearance.*` vs `Looks.*`), different panel definitions, and different settings UIs.
 
-More details: [Panel Families](PANEL_FAMILIES)
+More details: [Panel Families](PANEL_FAMILIES.md)
 
 ## Services layer
 
@@ -50,17 +50,17 @@ More details: [Panel Families](PANEL_FAMILIES)
 - **System integration**: Audio (PipeWire), Network (NetworkManager), Bluetooth (BlueZ), Battery (UPower)
 - **Data management**: Notifications, clipboard history, events, weather, calendar sync
 - **Theming**: MaterialThemeLoader watches `colors.json`, ThemeService orchestrates the pipeline
-- **Content**: AI chat (Gemini/OpenAI/Ollama), YT Music player, anime tracking, Reddit
+- **Content**: AI chat (Gemini/OpenAI/Ollama), YT Music player, anime tracking
 
 Services are registered in `services/qmldir` and available everywhere as singletons.
 
-Full catalog: [Services Catalog](SERVICES)
+Full catalog: [Services Catalog](SERVICES.md)
 
 ## Config system
 
 One JSON file, one QML schema, one write method:
 
-- **Schema**: `modules/common/Config.qml` (1385+ lines, 51 top-level sections)
+- **Schema**: `modules/common/Config.qml` (~60 top-level sections)
 - **User file**: `~/.config/illogical-impulse/config.json`
 - **Defaults**: `defaults/config.json`
 - **Write**: `Config.setNestedValue("section.key", value)` (the only way that persists)
@@ -68,7 +68,7 @@ One JSON file, one QML schema, one write method:
 
 Users configure everything through the graphical Settings UI. The JSON file is an implementation detail they shouldn't need to touch.
 
-More details: [Config System](CONFIG_SYSTEM)
+More details: [Config System](CONFIG_SYSTEM.md)
 
 ## Theming pipeline
 
@@ -90,9 +90,9 @@ Every UI component
 External apps (GTK, terminals, Firefox, VS Code, Discord...)
 ```
 
-The pipeline also supports 44 built-in theme presets (Catppuccin, Gruvbox, Nord, etc.) that bypass wallpaper extraction and inject colors directly.
+The pipeline also supports 46 built-in theme presets (Catppuccin, Gruvbox, Nord, etc.) that bypass wallpaper extraction and inject colors directly.
 
-More details: [Theming Architecture](THEMING_ARCHITECTURE)
+More details: [Theming Architecture](THEMING_ARCHITECTURE.md)
 
 ## Directory structure
 
@@ -102,16 +102,17 @@ A simplified map of what lives where:
 |-----------|-------------|------------|
 | `modules/common/` | Config, Appearance, shared widgets | Critical |
 | `services/` | 70+ system integration singletons | High |
-| `scripts/inir` | CLI launcher (2400+ lines of bash) | High |
+| `scripts/inir` | CLI launcher (~3600 lines of bash) | High |
 | `sdata/` | Install, update, migrations | High |
 | `defaults/` | Shipped default config and app configs | Medium |
 | `modules/bar/` | Top bar (ii family) | Normal |
 | `modules/waffle/` | Complete Windows 11 family | Normal |
-| `modules/sidebarLeft/` | AI chat, YT Music, widgets | Normal |
-| `modules/sidebarRight/` | Toggles, calendar, tools | Normal |
-| `translations/` | i18n strings (15+ languages) | Low |
+| `modules/sidebar/` | Physical sidebar hosts and live layout behavior | High |
+| `modules/sidebarLeft/` | Semantic feature content: AI chat, YT Music, widgets | Normal |
+| `modules/sidebarRight/` | Semantic system content: toggles, calendar, tools | Normal |
+| `translations/` | i18n strings (15 languages) | Low |
 
-Full breakdown: [Project Map](PROJECT_MAP)
+Full breakdown: [Project Map](PROJECT_MAP.md)
 
 ## Distribution
 
@@ -132,4 +133,4 @@ Updates: `./setup update` or `inir update` (git pull + sync + migrate + restart)
 
 The systemd service wires to the compositor via wants links, not `graphical-session.target` (which would also start on KDE/GNOME).
 
-More details: [Installation](INSTALL), [Setup & Update](SETUP)
+More details: [Installation](INSTALL.md), [Setup & Update](SETUP.md)
