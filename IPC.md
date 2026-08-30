@@ -76,6 +76,39 @@ bind "Mod+Space" { spawn "inir" "overview" "toggle"; }
 
 ---
 
+### orbit
+
+Niri-only Material session navigator for the ii family. Orbit presents nearby workspaces and readable window previews, with MRU Trail navigation and temporary Stash parking.
+
+| Function | Description |
+|----------|-------------|
+| `toggle` | Open/close Orbit |
+| `open` | Open Orbit on the focused output |
+| `close` | Close Orbit if it is active |
+| `pocket` | Open Orbit directly into Pocket |
+| `studio` | Open Orbit directly into the live Studio editor |
+| `find` | Open Orbit Focus Lens and filter session windows by app or title |
+| `stage` | Open Orbit in the classic Stage view for this session |
+| `orbital` | Open Orbit in the Orbital workspace view for this session |
+| `next` | Switch Niri to the next workspace while Orbit stays open |
+| `previous` | Switch Niri to the previous workspace while Orbit stays open |
+| `status` | Print the effective Orbit runtime state used by diagnostics and visual audits |
+| `toggleView` | Switch the open Orbit session between Stage and Orbital |
+
+---
+
+### taskview
+
+Compatibility entry point for task navigation. On Waffle it opens the Waffle Task View; on ii/Niri it routes to Orbit.
+
+| Function | Description |
+|----------|-------------|
+| `toggle` | Open/close the active family's task navigator |
+| `open` | Open the active family's task navigator |
+| `close` | Close the active family's task navigator |
+
+---
+
 ### workspaceStrip
 
 Workspace edge strip. Shows a compact per-workspace rail and expands it for switching without opening the full overview.
@@ -95,11 +128,11 @@ bind "Super+Tab" { spawn "inir" "workspaceStrip" "toggle"; }
 
 ### overlay
 
-The central overlay. Search, quick actions, widgets. The thing that pops up and makes you feel productive.
+Floating tools (Super+G): notes, images, crosshair, recorder, resources and other pinnable desktop tools.
 
 | Function | Description |
 |----------|-------------|
-| `toggle` | Open/close overlay |
+| `toggle` | Open/close Floating tools |
 
 ```kdl
 bind "Super+G" { spawn "inir" "overlay" "toggle"; }
@@ -448,6 +481,7 @@ Wallpaper picker with grid, coverflow and compact launcher styles.
 | `openLauncher <mode>` | Open the compact launcher in `static` or `animated` mode |
 | `toggleOnMonitor <name>` | Open wallpaper selector on a specific monitor |
 | `random` | Pick a random wallpaper from the current folder |
+| `status` | Return picker style, open surface, target monitor and selection target as JSON |
 
 ```kdl
 bind "Ctrl+Alt+T" { spawn "inir" "wallpaperSelector" "toggle"; }
@@ -748,7 +782,9 @@ Window minimization (Niri workaround - moves windows to hidden workspace).
 | Function | Description |
 |----------|-------------|
 | `minimize` | Minimize focused window |
+| `minimizeId` | Minimize a window by Niri window ID |
 | `restore` | Restore a minimized window by ID |
+| `restoreOriginal` | Restore a minimized window to the workspace it came from |
 
 ---
 
@@ -859,18 +895,6 @@ Waffle taskbar visibility.
 
 ---
 
-### taskview
-
-Waffle task view (Win+Tab style).
-
-| Function | Description |
-|----------|-------------|
-| `toggle` | Open/close task view |
-| `open` | Show task view |
-| `close` | Hide task view |
-
----
-
 ### osd
 
 Waffle on-screen display indicator (volume, brightness).
@@ -904,6 +928,7 @@ Desktop background and widget controls.
 | `toggleEditMode` | Toggle widget edit mode (drag, resize, configure desktop widgets) |
 | `setEditMode enabled` | Set widget edit mode explicitly |
 | `editState` | Report the active selection, physical panel insets, full desktop work area and panel-aware zone work area for each output |
+| `desktopItemsState` | Report desktop-item persistence, availability, item count, validation errors and undo state |
 | `focusWidget widgetName openControls` | Select a desktop widget and optionally open its quick controls |
 | `promoteWidget widgetName` | Move a desktop widget to the top of the persistent layer order |
 | `resetLayerOrder` | Reset desktop widgets to their built-in stacking order |
