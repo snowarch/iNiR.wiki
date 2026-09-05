@@ -24,7 +24,6 @@ The OSD (on-screen display) appears for volume and brightness changes, showing t
 
 The right sidebar (ii) and action center (waffle) include a per-app volume mixer. Each app that's outputting audio appears with its own volume slider. You can mute individual apps or adjust their volume independently.
 
-
 ### Visualizer source filters
 
 Visualizer app filters are exclusions, not an allowlist. In **Settings → Quick → Filters**, enabling a filter for an audio app prevents that app from feeding Cava/visualizers. With no visualizer filters enabled, iNiR follows the active player automatically. The list is populated from live PipeWire applications, and manual desktop-entry filters can be added when an app is not currently producing audio.
