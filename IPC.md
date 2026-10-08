@@ -51,6 +51,7 @@ returned as JSON by `list`.
 | `open` | Open a destination by semantic identifier |
 | `close` | Close development-opened surfaces and clear the request |
 | `current` | Return the current destination or `closed` |
+| `reload` | Reload the shell's QML the way an edit does (soft: windows are kept). In a git checkout `scripts/daemon/dev_hot_reload.py` calls it for the files Quickshell does not watch itself |
 | `meter` | Measure frame gaps for the given milliseconds (250–20000, default 2500) |
 | `metered` | Return the last measurement as JSON: frames, mean, p95, worst, frames over 20 and 50 ms |
 | `dragSim` | Simulate carrying an iRiS bubble (slot id, default `extra-clock`) around the focused output for 2.5 s, publishing the given number of moves per frame (1–16); never writes the config |
@@ -152,7 +153,7 @@ Floating tools (Super+G): notes, images, crosshair, recorder, resources and othe
 | Function | Description |
 |----------|-------------|
 | `toggle` | Open/close Floating tools |
-| `tool` | Show or hide one floating tool by id (`crosshair`, `fpsLimiter`, `floatingImage`, `recorder`, `resources`, `notes`, `discord`, `volumeMixer`, `notifications`): `on`, `off` or `toggle` |
+| `tool` | Show or hide one floating tool by id (`crosshair`, `fpsLimiter`, `floatingImage`, `recorder`, `resources`, `notes`, `discord`, `volumeMixer`, `notifications`, `gamePerformance`): `on`, `off` or `toggle` |
 
 ```kdl
 Super+G { spawn "inir" "overlay" "toggle"; }
@@ -204,6 +205,11 @@ Alt+Tab window switcher. Works across workspaces, unlike some other implementati
 | `close` | Close switcher |
 | `next` | Focus next window |
 | `previous` | Focus previous window |
+| `opens <which>` | Which switcher Alt+Tab opens: `inir`, `niri` (Niri's own Recent Windows) or `status` |
+
+Fresh installs give Alt+Tab to Niri's Recent Windows. `inir altSwitcher opens inir` hands it to iNiR's switcher
+with a marked block at the end of `~/.config/niri/config.d/90-user-extra.kdl`; `opens niri` removes that block.
+Your own binds are left as they are. The same choice is in Settings, next to the switcher's options.
 
 ```kdl
 Alt+Tab { spawn "inir" "altSwitcher" "next"; }
@@ -289,6 +295,19 @@ Super+Alt+L allow-when-locked=true { spawn "inir" "lock" "activate"; }
 
 ---
 
+### loginScreen
+
+The login screen you see after starting the computer. It wears your wallpaper and colours.
+
+| Function | Description |
+|----------|-------------|
+| `set <look>` | `auto` (iRiS while you use iRiS, Classic otherwise), `classic` or `iris` |
+| `style <style>` | How the iRiS login is composed: `cover` (your picture sharp, the clock in a corner), `frame` (the picture hung in a mat) or `lens` (the time cut out of the picture) |
+| `status` | Print the choice and the look it gives (e.g. `auto (iris, lens)`), or `not installed` |
+| `sync` | Copy the current colours, wallpaper and style to the login screen now |
+
+---
+
 ### memory
 
 Memory pressure monitoring for JSGCHeap accumulation (Qt V4 memfd leak). Notifies user when memory is high, lets them decide when to restart.
@@ -330,7 +349,7 @@ Close window confirmation dialog. Shows a prompt before closing the focused wind
 | `close` | Dismiss the dialog without closing |
 
 ```kdl
-Mod+Q repeat=false { spawn "inir" "close-window"; }
+Mod+Q repeat=false allow-inhibiting=false { spawn "inir" "close-window"; }
 ```
 
 By default, confirmation is disabled (closes immediately). Enable it in settings or config:
@@ -473,6 +492,7 @@ Top bar visibility.
 | `toggle` | Show/hide bar |
 | `open` | Show bar |
 | `close` | Hide bar |
+| `mediaWidth <px>` | How wide the song title gets in Material's bar, 120 to 640 px (the window title gives way); empty to read it |
 
 ---
 
@@ -508,10 +528,13 @@ Wallpaper picker with grid, coverflow and compact launcher styles.
 | `openLauncher <mode>` | Open the compact launcher in `static` or `animated` mode |
 | `toggleOnMonitor <name>` | Open wallpaper selector on a specific monitor |
 | `random` | Pick a random wallpaper from the current folder |
+| `next` | Next wallpaper as the desktop menu does it: from the current wallpaper's folder, or the shuffle's own folder; prints the file |
+| `shuffle <value>` | A new wallpaper from the folder every few minutes: `on`, `off`, a number of minutes (turns it on) or `status` |
 | `set <path>` | Apply a wallpaper (picture, GIF or video) by path, the same way the picker does |
 | `preview <path>` | Show a wallpaper on the desktop without applying it: no config write, no recoloring |
 | `cancelPreview` | Drop the preview and go back to the applied wallpaper |
 | `kind <name>` | Show only one kind of wallpaper in the library: `all`, `still`, `live` (videos) or `gif`. iRiS only; the filter also sits beside the search field whenever the folder holds more than one kind |
+| `move <step>` | Move the gallery's selection by that many tiles, as the arrow keys do (negative goes back); the ring and the row glide and the desktop preview follows. iRiS only, while the picker is open |
 | `browse <source> <query>` | Open the picker on a source — `library`, `wallhaven` or `live` (anime live wallpapers) — with a search, a folder to open (`~/Videos`), or `-` for none. Sources are an iRiS feature; other families just open the picker |
 | `status` | Return picker style, open surface, target monitor and selection target as JSON |
 
@@ -624,6 +647,9 @@ Display brightness control.
 |----------|-------------|
 | `increment` | Increase brightness |
 | `decrement` | Decrease brightness |
+| `set <0-100>` | Set the focused output's brightness, the same path as the sliders; prints the result |
+| `refresh` | Re-read every output's level from the hardware (after the monitor's own buttons moved it) |
+| `status` | Each output: how it is driven (DDC bus or backlight), the shell's level and the last hardware level written (`-1` until the first write) |
 
 ---
 
@@ -637,6 +663,7 @@ Media player control. Automatically detects and uses YtMusic controls when activ
 | `playPause` | Toggle play/pause (uses YtMusic if active) |
 | `previous` | Previous track (uses YtMusic if active) |
 | `next` | Next track (uses YtMusic if active) |
+| `select <player>` | Hand the controls to another player: `next`, `prev`, or part of its name (`spotify`, `firefox`) |
 
 ```kdl
 Ctrl+Mod+Space { spawn "inir" "mpris" "playPause"; }
@@ -722,7 +749,7 @@ Shared multi-provider AI service. It supports Gemini, OpenAI-compatible chat and
 
 ### packageSearch
 
-Package search service. Searches pacman repos and installed packages.
+Package search service. Searches pacman/AUR or XBPS repositories and installed packages.
 
 | Function | Description |
 |----------|-------------|
@@ -773,6 +800,28 @@ Short notices when something is plugged in, connected, unplugged or lost: networ
 
 ---
 
+### bluetooth
+
+The Bluetooth adapter as every family shows it. `simulate` lets you see the Bluetooth surfaces without the hardware.
+
+| Function | Description |
+|----------|-------------|
+| `status` | Print `on`, `off`, `no adapter` or how many devices are connected, marked `(simulated)` while simulating |
+| `simulate <state>` | Pretend the adapter is `off`, `on`, has a number of connected devices (`2`) or is missing (`none`) until `clear` or a restart. For testing |
+
+---
+
+### battery
+
+The laptop battery as every family shows it. `simulate` lets you see the battery surfaces on a machine without one.
+
+| Function | Description |
+|----------|-------------|
+| `status` | Print the level and whether it is charging, discharging or plugged in, marked `(simulated)` while simulating |
+| `simulate <spec>` | Pretend the battery is at a level and state until the shell restarts: `14`, `"14 charging"`, `full` or `off`. Never suspends the machine. For testing |
+
+---
+
 ### network
 
 Whether the shell can reach the internet, as NetworkManager sees it. Surfaces that show online content (wallpaper sources, news, anime, weather, calendars, lyrics) read this to say why they are empty instead of failing quietly.
@@ -782,6 +831,7 @@ Whether the shell can reach the internet, as NetworkManager sees it. Surfaces th
 | `status` | Print the state as JSON: `online`, `connectivity` (`full`, `limited`, `portal`, `none`, `unknown`), connection name |
 | `check` | Ask NetworkManager to check connectivity again, for example after signing in to a captive portal |
 | `simulate <state>` | Pretend the connectivity is `none`, `limited`, `portal` or `full` until the shell restarts; any other value clears it. For testing |
+| `simulateLink <spec>` | Pretend the link is `"wifi 40"` (a signal strength), `searching`, `connecting`, `"radio off"`, `ethernet` or `none` (no adapter) until `off` or a restart. For testing |
 
 ---
 
@@ -834,7 +884,8 @@ iRiS bar and Island design. Available while the iRiS bar is enabled.
 | `settings` | Open iRiS Settings on a section: `general`, `appearance`, `motion`, `bar`, `bubbles`, `dock`, `desktop`, `windows`, `sidebars`, `controlCenter`, `spotlight`, `orbit`, `notifications`, `sound`, `capture`, `display`, `keyboard`, `battery`, `gaming`, `lock`, `player`, `anime`, `sources` or `system`; add `/<group>` to open that group, e.g. `bubbles/behaviour` or `lock/security`. It also takes `next`, `prev`, `back`, `forward` (the history), `search:<words>` and `open` (the first result) |
 | `bubble` | Place an Island bubble (`left`, `right`, `utility`) or an extra bubble (`weather`, `notifications`, `controls`, `sound`, `mic`, `tools`, `media`, `visualizer`, `tray`): a zone (`top-left`, `top-right`, `left`, `right`, `bottom-left`, `bottom-right`), `edge:<top|bottom|left|right>` with an optional `:<fraction>` along that edge (e.g. `edge:top:0.3`), `x,y` fractions of the output, `island` (slots) or `off` (extras) |
 | `dock` | `reveal`, `hide` or `toggle` the iRiS Dock (revealed stays until hidden or an app is chosen) |
-| `dockApp` | Open a Dock app's `windows` or `menu` by app id (e.g. `kitty windows`), or `<any> close` |
+| `dockApp` | Open a Dock app's `windows` or `menu` by app id (e.g. `kitty windows`), `pin` to keep it in the Dock or unpin it (prints which), or `<any> close` |
+| `dockMove` | Move a Dock app to a position, counting icons from 1 with the separator between pinned and open apps (e.g. `firefox 2`): before the separator pins it, after it lines it up among the open apps |
 | `appBubble` | Carry a Dock app out as a bubble of its own (e.g. `kitty right`): a zone, `x,y` fractions of the output, or `dock` to send it back |
 | `focus` | `open`, `close` or `toggle` the Focus panel (the left one), and say whether it is open |
 | `today` | `open`, `close` or `toggle` the Today panel (the right one), and say whether it is open |
@@ -844,7 +895,7 @@ iRiS bar and Island design. Available while the iRiS bar is enabled.
 | `arrange` | Arrange the Island's desktop page in place — move, remove and add its blocks: `on`, `off` or `toggle` |
 | `activity` | Publish a live activity into the Island from any script: `<action> <id> <value>` — `start <id> <title>`, `title`, `progress` (`0.4`, `40`, `40%` or `-1` for indeterminate), `detail`, `glyph` (a Material Symbol), `tint` (`blue`, `sky`, `teal`, `green`, `yellow`, `orange`, `red`, `pink`, `indigo`, `purple`, `lavender`, `gray`), `end <id> <detail>` (shows a done event and retires), `dismiss <id> -`, `clear all -`. Values cannot contain commas |
 | `activities` | Return the live activities scripts have published, as JSON |
-| `motion <target>` | Measure how a Place opens, closes and reverses halfway, from the expanded Island: `spotlight`, `orbit`, `gallery`, `settings`, `focus` or `today`. Read the result with `motioned` |
+| `motion <target>` | Measure how a Place opens, closes and reverses halfway, from the expanded Island: `spotlight`, `orbit`, `gallery`, `settings`, `focus`, `today` or `card` (the music card). Read the result with `motioned` |
 | `motioned` | The last `motion` measurement as JSON: frame pace, continuity, material, one surface, origin and a clean end, each passed or not, with the numbers behind them |
 | `edit` | Customize iRiS on the shell itself: the Island grows a capsule (Themes, Look, Pieces, undo, Done) and whatever you click (a piece, the Island, the Dock) grows its own options: `on`, `off`, `toggle`, a sheet (`themes`, `pieces`, or a Look tab: `material`, `colour`, `type`, `motion`, `bodies`, `places`, `transients`, `desktop`), `island`, `dock` or a piece to inspect (`vitals`, `left`, `app:kitty`) |
 | `control` | Arrange the Control Center in place (drag controls, resize them from a corner, add or take them out): `edit`, `done`, `toggle`, `undo`, `tab:<controls\|layouts\|panel>` to open the side library on that page, `expand:<display\|system\|devices\|network\|bluetooth\|none>` to open the Control Center with that expansion unfolded, or a layout (`iris`, `discs`, `compact`, `glance`, `studio`, `everything`) |
@@ -864,7 +915,8 @@ iRiS bar and Island design. Available while the iRiS bar is enabled.
 | `morph` | Set how iRiS morphs: `direct`, `liquid`, `glide`, `snap`, `elastic` or `instant` |
 | `set` | Set any iRiS option by path, e.g. `iris.appearance.theme.pieceShape squircle` or `iris.bubbles.scale 120` (values are JSON when they parse) |
 | `adaptive` | How much the wallpaper shapes iRiS, `0`-`100`; any other word prints what was read from the wallpaper |
-| `spotlight` | Open Spotlight with a query already typed, e.g. `firefox` or `12*7` (empty for suggestions) |
+| `tokens` | JSON with the colours iRiS resolved for the current look and the contrast of each text, accent and fill on the surface it sits on (worst case over glass), plus the ones below their target |
+| `spotlight` | Open Spotlight with a query already typed, e.g. `firefox` or `12*7` (empty for suggestions); while it is open, replaces the query |
 | `spotlightClose` | Close Spotlight |
 | `orbit` | Open Orbit with a search already typed, e.g. `firefox` (empty for all the workspaces) |
 | `orbitClose` | Close Orbit |
@@ -876,6 +928,7 @@ iRiS bar and Island design. Available while the iRiS bar is enabled.
 | `icon <piece> <glyph>` | Choose the glyph a piece wears: `controls`, `tools`, `focus`, `notifications`, `bluetooth`, `updates`, `anime` or `watching`, then a Material Symbol name (e.g. `inir iris icon controls settings`) or `reset` to go back to its own face |
 | `utility` | Set the utility satellite: `tray`, `tools`, `sound`, `mic` or `none` |
 | `desktopMenu <x> <y>` | Open the desktop menu on the focused output at that point, in pixels; no point opens it in the middle |
+| `desktopAction <id>` | Run a desktop menu entry on the focused output as a click would: `wallpaper`, `wallpaperNext` (the round button on the wallpaper) or an action id such as `nextWallpaper`, `terminal`, `screenshot` |
 | `menuClose` | Close whichever iRiS or shell context menu is open |
 | `watch` | What the Continue bubble has in progress, or resume one of them: no argument lists them numbered with the episode and saved position, a number or part of a title resumes that show. Anything that matches nothing in progress starts a search instead. Only ani-cli can be pointed at one show; jerry and curd run their own picker |
 | `watchPick` | Answer whatever the Continue bubble is asking (which show, which episode, what next once one ends, which quality): no argument lists the options, a number or part of a label chooses one, `cancel` stops the run |
@@ -1001,6 +1054,7 @@ Shell update checker. Monitors the git repo for new commits and shows an update 
 | `dismiss` | Dismiss update notification |
 | `undismiss` | Un-dismiss update notification |
 | `diagnose` | Dump update state as JSON |
+| `simulate <state>` | `on` fakes a pending update to see the bubble, card and notification, `off` clears it; git and config are untouched and Update only plays a pretend run in the terminal. For testing |
 
 ---
 
@@ -1013,6 +1067,7 @@ Notification management.
 | `test` | Send test notifications |
 | `clearAll` | Dismiss all notifications |
 | `toggleSilent` | Toggle Do Not Disturb mode |
+| `invokeAction <identifier>` | Press a button on the newest notification that has it, as a click would (e.g. `open` on a new iNiR notice) |
 
 ---
 
@@ -1157,6 +1212,7 @@ Desktop background and widget controls.
 | Function | Description |
 |----------|-------------|
 | `widgetDesign name` | Put every desktop widget on `iris`, `material`, `individual`, `instrument` or `readout`; `undo` brings back the design and each widget's own look from before; `status` reports the design, how many widgets keep their own look and whether an undo is available. |
+| `widgetMaterial action` | iRiS: `status` reports the shared widget material and how many widgets chose their own material or surface opacity in Look; `match` puts them back on the shared ones. |
 | `widgetSearch text` | While arranging (iRiS), find a widget from the bar: the words to look for, `open` for an empty field, `next`/`previous` to move the selection, `take` to add or show the selected widget, `close`. Ctrl+F opens it |
 | `toggleEditMode` | Toggle widget edit mode (drag, resize, configure desktop widgets) |
 | `toggleWidgetManager` | Enter edit mode if needed and toggle the widget manager on the focused output |
@@ -1165,6 +1221,7 @@ Desktop background and widget controls.
 | `desktopItemsState` | Report desktop-item persistence, availability, item count, validation errors and undo state |
 | `quickControlsPage page` | Show a page of the selected widget's quick controls: widget, look or arrange (and stack, for a widget in a stack) |
 | `quickControlsGeometry` | Report where the selected widget's toolbar and quick-controls sheet sit, as JSON |
+| `widgetSnapshot widgetName path` | Save one desktop widget, as it renders now, to a PNG (offscreen: works while windows cover the desktop). |
 | `legibilityState` | Report what each desktop widget reads under itself (brightness, spread, light or dark backdrop) and the ink and accent it chose |
 | `focusWidget widgetName openControls` | Select a desktop widget and optionally open its quick controls |
 | `promoteWidget widgetName` | Move a desktop widget to the top of the persistent layer order |
